@@ -6,7 +6,7 @@
 
 #include <AIS_InteractiveContext.hxx>
 #include <AIS_Shape.hxx>
-#include <Graphic3d_Vec3.hxx>
+#include <NCollection_Vec3.hxx>
 #include <V3d_View.hxx>
 #include <gp_Pnt.hxx>
 
@@ -81,7 +81,7 @@ public:
     /**
      * @brief Handle mouse movement.
      *
-     * Computes the 3D displacement using Graphic3d_Vec3 and the camera
+     * Computes the 3D displacement using NCollection_Vec3 and the camera
      * projection plane, then applies it to the selected point.
      *
      * @return true if a drag was applied (caller should suppress camera orbiting)
@@ -117,9 +117,9 @@ private:
     /**
      * @brief Project a screen pixel onto the plane through `projectionAnchor`
      *        perpendicular to the camera, returning the world-space
-     *        hit point as a Graphic3d_Vec3.
+     *        hit point as a NCollection_Vec3.
      */
-    Graphic3d_Vec3 projectOntoPlane(
+    NCollection_Vec3<float> projectOntoPlane(
         int x, int y, const gp_Pnt& projectionAnchor) const;
 
     void clearDragState();
