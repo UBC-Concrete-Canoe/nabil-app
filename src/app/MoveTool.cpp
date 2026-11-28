@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 #include <BRepBuilderAPI_MakeVertex.hxx>
-#include <Graphic3d_Vec3.hxx>
+#include <NCollection_Vec3.hxx>
 #include <SelectMgr_EntityOwner.hxx>
 #include <gp_Dir.hxx>
 #include <gp_Lin.hxx>
@@ -19,13 +19,13 @@ MoveTool::MoveTool(Handle(AIS_InteractiveContext) context, Handle(V3d_View) view
 
 bool MoveTool::onMousePress(int x, int y)
 {
-    m_context->MoveTo(x, y, m_view, Standard_True);
+    m_context->MoveTo(x, y, m_view, true);
     m_context->SelectDetected();
 
     m_context->InitSelected();
     if (!m_context->MoreSelected())
     {
-        m_context->ClearSelected(Standard_True);
+        m_context->ClearSelected(true);
         clearDragState();
         return false;
     }
@@ -119,14 +119,14 @@ bool MoveTool::updateDrag(ScreenPoint screenPosition)
     }
 
     // Project consecutive cursor samples onto the camera-facing plane through
-    // the current projection anchor. Graphic3d_Vec3 carries world coordinates.
-    Graphic3d_Vec3 previousProjectedPosition = projectOntoPlane(
+    // the current projection anchor. NCollection_Vec3 carries world coordinates.
+    NCollection_Vec3<float> previousProjectedPosition = projectOntoPlane(
         m_previousScreenPosition.x, m_previousScreenPosition.y, m_projectionAnchor);
-    Graphic3d_Vec3 currentProjectedPosition = projectOntoPlane(
+    NCollection_Vec3<float> currentProjectedPosition = projectOntoPlane(
         screenPosition.x, screenPosition.y, m_projectionAnchor);
 
-    // Per-frame delta as a Graphic3d_Vec3.
-    Graphic3d_Vec3 worldDelta(
+    // Per-frame delta as a NCollection_Vec3.
+    NCollection_Vec3<float> worldDelta(
         currentProjectedPosition.x() - previousProjectedPosition.x(),
         currentProjectedPosition.y() - previousProjectedPosition.y(),
         currentProjectedPosition.z() - previousProjectedPosition.z());
@@ -249,11 +249,11 @@ void MoveTool::clearDragState()
 //     m_redoStack.pop();
 // }
 
-Graphic3d_Vec3 MoveTool::projectOntoPlane(
+NCollection_Vec3<float> MoveTool::projectOntoPlane(
     int x, int y, const gp_Pnt& projectionAnchor) const
 {
     // Shoot a ray from the camera through the screen pixel.
-    Standard_Real xv, yv, zv, vx, vy, vz;
+    double xv, yv, zv, vx, vy, vz;
     m_view->ConvertWithProj(x, y, xv, yv, zv, vx, vy, vz);
     gp_Pnt rayOrigin(xv, yv, zv);
     gp_Dir rayDir(vx, vy, vz);
@@ -271,8 +271,8 @@ Graphic3d_Vec3 MoveTool::projectOntoPlane(
     if (std::abs(denom) > 1e-10)
         t = n.Dot(anchorVec - orig) / denom;
 
-    // Return the hit point as a Graphic3d_Vec3 for use in delta arithmetic.
-    return Graphic3d_Vec3(
+    // Return the hit point as a NCollection_Vec3 for use in delta arithmetic.
+    return NCollection_Vec3<float>(
         static_cast<float>(rayOrigin.X() + t * rayDir.X()),
         static_cast<float>(rayOrigin.Y() + t * rayDir.Y()),
         static_cast<float>(rayOrigin.Z() + t * rayDir.Z()));
