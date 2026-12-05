@@ -67,6 +67,15 @@ ViewportController::onMousePressEvent(QMouseEvent* e, const InputScale& scale)
 	}
 
 	NCollection_Vec2<int> pos = toOcctPixels(e->position(), scale);
+
+	// Let MoveTool attempt point selection first on left-click.
+	// If it claims the event (a VisualPoint was hit), skip rest of function.
+	if (e->button() == Qt::LeftButton && m_moveTool && m_moveTool->onMousePress(pos.x(), pos.y()))
+	{
+		synchronizeAndFlush();
+		return;
+	}
+
 	if (e->button() == Qt::LeftButton)
 	{
 		m_leftButtonPressed = true;
@@ -96,6 +105,12 @@ ViewportController::onMouseReleaseEvent(QMouseEvent* e, const InputScale& scale)
 	}
 
 	NCollection_Vec2<int> pos = toOcctPixels(e->position(), scale);
+
+	// Notify MoveTool on release so it ends the drag.
+	if (e->button() == Qt::LeftButton && m_moveTool)
+	{
+		m_moveTool->onMouseRelease(pos.x(), pos.y());
+	}
 
 	if (!m_rotationEnabled && e->button() == Qt::LeftButton)
 	{
@@ -154,6 +169,22 @@ ViewportController::onMouseMoveEvent(QMouseEvent* e, const InputScale& scale)
 	}
 
 	NCollection_Vec2<int> pos = toOcctPixels(e->position(), scale);
+
+	// While MoveTool holds a picked point, it owns the left-drag and orbit is skipped.
+	if (m_moveTool && m_moveTool->isActive())
+	{
+		if (e->buttons() & Qt::LeftButton)
+		{
+			m_moveTool->onMouseMove(pos.x(), pos.y());
+			synchronizeAndFlush();
+			return;
+		}
+
+		// The left button is no longer held but no release reached us (e.g. it
+		// happened outside the window), so end the drag here.
+		m_moveTool->onMouseRelease(pos.x(), pos.y());
+	}
+
 	m_viewport->getContext()->MoveTo(pos.x(), pos.y(), m_viewport->getView(), false);
 
 	if (m_leftButtonPressed)
@@ -255,6 +286,12 @@ void
 ViewportController::setRotationEnabled(bool enabled)
 {
 	m_rotationEnabled = enabled;
+}
+
+void
+ViewportController::setModel(HullModel* model)
+{
+	m_moveTool = std::make_unique<MoveTool>(m_viewport->getContext(), m_viewport->getView(), model);
 }
 
 ViewportController::InputScale
