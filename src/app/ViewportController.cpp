@@ -185,7 +185,7 @@ ViewportController::onMouseMoveEvent(QMouseEvent* e, qreal devicePixelRatio)
 		m_moveTool->onMouseRelease(pos.x(), pos.y());
 	}
 
-	m_viewport->getContext()->MoveTo(pos.x(), pos.y(), m_viewport->getView(), false);
+	m_viewport->getContext()->MoveTo(pos.x(), pos.y(), m_viewport->getView(), true);
 
 	if (m_leftButtonPressed)
 	{
