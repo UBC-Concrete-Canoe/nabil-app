@@ -35,7 +35,8 @@ OcctWidget::mousePressEvent(QMouseEvent* e)
 {
 	if (m_controller)
 	{
-		m_controller->onMousePressEvent(e, m_controller->inputScale(width(), devicePixelRatioF()));
+		const auto scale = m_controller->inputScale(width(), height(), devicePixelRatioF());
+		m_controller->onMousePressEvent(e, scale);
 		update();
 	}
 }
@@ -45,7 +46,8 @@ OcctWidget::mouseMoveEvent(QMouseEvent* e)
 {
 	if (m_controller)
 	{
-		m_controller->onMouseMoveEvent(e, m_controller->inputScale(width(), devicePixelRatioF()));
+		const auto scale = m_controller->inputScale(width(), height(), devicePixelRatioF());
+		m_controller->onMouseMoveEvent(e, scale);
 		update();
 	}
 }
@@ -55,7 +57,8 @@ OcctWidget::mouseReleaseEvent(QMouseEvent* e)
 {
 	if (m_controller)
 	{
-		m_controller->onMouseReleaseEvent(e, m_controller->inputScale(width(), devicePixelRatioF()));
+		const auto scale = m_controller->inputScale(width(), height(), devicePixelRatioF());
+		m_controller->onMouseReleaseEvent(e, scale);
 		update();
 	}
 }
@@ -65,7 +68,8 @@ OcctWidget::wheelEvent(QWheelEvent* e)
 {
 	if (m_controller)
 	{
-		m_controller->onWheelEvent(e, m_controller->inputScale(width(), devicePixelRatioF()));
+		const auto scale = m_controller->inputScale(width(), height(), devicePixelRatioF());
+		m_controller->onWheelEvent(e, scale);
 		update();
 	}
 }
